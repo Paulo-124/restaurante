@@ -1,0 +1,45 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+
+class Mesa extends Model
+{
+    /** @use HasFactory<\Database\Factories\MesaFactory> */
+    use HasFactory;
+
+    public const ESTADOS = [
+        'libre',
+        'ocupada',
+        'en_espera_cuenta',
+    ];
+
+    protected $fillable = [
+        'codigo',
+        'capacidad',
+        'estado',
+        'activa',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'activa' => 'boolean',
+        ];
+    }
+
+    public function pedidos(): HasMany
+    {
+        return $this->hasMany(Pedido::class);
+    }
+
+    public function pedidoActual(): HasOne
+    {
+        return $this->hasOne(Pedido::class)
+            ->where('estado', 'abierto');
+    }
+}
