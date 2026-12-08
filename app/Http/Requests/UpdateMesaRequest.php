@@ -2,28 +2,49 @@
 
 namespace App\Http\Requests;
 
-use Illuminate\Contracts\Validation\ValidationRule;
-use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
-class UpdateMesaRequest extends FormRequest
+class UpdateMesaRequest extends StoreMesaRequest
 {
     /**
-     * Determine if the user is authorized to make this request.
-     */
-    public function authorize(): bool
-    {
-        return false;
-    }
-
-    /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array<string, ValidationRule|array<mixed>|string>
+     * Reglas de validación para actualizar una mesa.
      */
     public function rules(): array
     {
+        $mesa = $this->route('mesa');
+
         return [
-            //
+            'codigo' => [
+                'required',
+                'string',
+                'max:10',
+                'regex:/^[A-Z][A-Z0-9-]*$/',
+                Rule::unique('mesas', 'codigo')->ignore($mesa->id),
+            ],
+
+            'capacidad' => [
+                'required',
+                'integer',
+                'min:1',
+                'max:20',
+            ],
+        ];
+    }
+
+    /**
+     * Mensajes personalizados.
+     */
+    public function messages(): array
+    {
+        return [
+            'codigo.required' => 'El código de la mesa es obligatorio.',
+            'codigo.max' => 'El código no debe superar los 10 caracteres.',
+            'codigo.regex' => 'El código debe comenzar con una letra mayúscula y contener solo letras, números o guiones.',
+            'codigo.unique' => 'Ya existe otra mesa con ese código.',
+            'capacidad.required' => 'La capacidad es obligatoria.',
+            'capacidad.integer' => 'La capacidad debe ser un número entero.',
+            'capacidad.min' => 'La capacidad mínima es de 1 persona.',
+            'capacidad.max' => 'La capacidad máxima es de 20 personas.',
         ];
     }
 }

@@ -41,8 +41,6 @@ class MesaController extends Controller
     }
 
     /**
-    
-/**
      * Show the form for creating a new resource.
      */
     public function create()
@@ -74,9 +72,27 @@ class MesaController extends Controller
     /**
      * Display the specified resource.
      */
+
     public function show(Mesa $mesa)
     {
-        //
+        // Obtener el pedido que actualmente está abierto.
+        $pedidoActual = $mesa->pedidoActual()
+            ->with(['mesero', 'items.producto'])
+            ->first();
+
+        // Obtener los últimos cinco pedidos de la mesa.
+        $ultimosPedidos = $mesa->pedidos()
+            ->with('mesero')
+            ->withCount('items')
+            ->latest()
+            ->take(5)
+            ->get();
+
+        return view('mesas.show', compact(
+            'mesa',
+            'pedidoActual',
+            'ultimosPedidos'
+        ));
     }
 
     /**
@@ -84,14 +100,25 @@ class MesaController extends Controller
      */
     public function edit(Mesa $mesa)
     {
-        //
+        return view('mesas.edit', compact('mesa'));
     }
+
 
     /**
      * Update the specified resource in storage.
      */
     public function update(UpdateMesaRequest $request, Mesa $mesa)
     {
-        //
+        $datos = $request->validated();
+
+        // Normalizar el código.
+        $datos['codigo'] = strtoupper(trim($datos['codigo']));
+
+        // Actualizar únicamente los datos permitidos.
+        $mesa->update($datos);
+
+        return redirect()
+            ->route('mesas.show', $mesa)
+            ->with('ok', 'Mesa actualizada correctamente.');
     }
 }
