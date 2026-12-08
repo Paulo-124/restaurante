@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Builder;
 
 class Mesa extends Model
 {
@@ -49,5 +50,27 @@ class Mesa extends Model
     {
         return $this->hasOne(Pedido::class)
             ->where('estado', 'abierto');
+    }
+
+    // Filtra únicamente las mesas activas.
+    public function scopeActivas(Builder $consulta): void
+    {
+        $consulta->where('activa', true);
+    }
+
+    // Filtra las mesas por su estado.
+    public function scopeDeEstado(Builder $consulta, ?string $estado): void
+    {
+        if ($estado) {
+            $consulta->where('estado', $estado);
+        }
+    }
+
+    // Busca mesas con capacidad suficiente para los comensales.
+    public function scopeParaComensales(Builder $consulta, ?int $personas): void
+    {
+        if ($personas) {
+            $consulta->where('capacidad', '>=', $personas);
+        }
     }
 }

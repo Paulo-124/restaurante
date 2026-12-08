@@ -23,6 +23,30 @@
             background-color: #f8d7da;
             color: #842029;
         }
+
+        /* Estados de las mesas */
+        .estado-mesa {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .estado-libre {
+            background-color: #d1fae5;
+            color: #065f46;
+        }
+
+        .estado-ocupada {
+            background-color: #fee2e2;
+            color: #991b1b;
+        }
+
+        .estado-espera {
+            background-color: #fef3c7;
+            color: #92400e;
+        }
     </style>
 </head>
 

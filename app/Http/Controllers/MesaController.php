@@ -5,15 +5,39 @@ namespace App\Http\Controllers;
 use App\Models\Mesa;
 use App\Http\Requests\StoreMesaRequest;
 use App\Http\Requests\UpdateMesaRequest;
+use Illuminate\Http\Request;
 
 class MesaController extends Controller
 {
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        //
+        $buscar = trim($request->input('buscar', ''));
+        $estado = $request->input('estado');
+        $personas = $request->integer('personas') ?: null;
+        $situacion = $request->input('situacion', 'activas');
+
+        $mesas = Mesa::query()
+            ->deEstado($estado)
+            ->paraComensales($personas)
+            ->when($situacion === 'activas', fn($q) => $q->activas())
+            ->when($situacion === 'baja', fn($q) => $q->where('activa', false))
+            ->when($buscar, fn($q, $buscar) =>
+            $q->where('codigo', 'ilike', "%$buscar%"))
+            ->withCount('pedidos')
+            ->orderBy('codigo')
+            ->paginate(10)
+            ->withQueryString();
+
+        return view('mesas.index', compact(
+            'mesas',
+            'buscar',
+            'estado',
+            'personas',
+            'situacion'
+        ));
     }
 
     /**
