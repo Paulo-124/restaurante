@@ -41,11 +41,13 @@ class MesaController extends Controller
     }
 
     /**
+    
+/**
      * Show the form for creating a new resource.
      */
     public function create()
     {
-        //
+        return view('mesas.create');
     }
 
     /**
@@ -53,7 +55,20 @@ class MesaController extends Controller
      */
     public function store(StoreMesaRequest $request)
     {
-        //
+        $datos = $request->validated();
+
+        // Normalizar el código: quitar espacios y convertir a mayúsculas.
+        $datos['codigo'] = strtoupper(trim($datos['codigo']));
+
+        // Toda mesa nueva comienza libre y activa.
+        $datos['estado'] = 'libre';
+        $datos['activa'] = true;
+
+        Mesa::create($datos);
+
+        return redirect()
+            ->route('mesas.index')
+            ->with('ok', 'Mesa registrada correctamente.');
     }
 
     /**
