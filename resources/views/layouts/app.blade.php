@@ -12,13 +12,15 @@
         <nav>
             <ul><li><strong>{{ config('app.name') }}</strong></li></ul>
             <ul>
-                <li><a href="{{ route('inicio') }}">Inicio</a></li>
-                <li><a href="#">Mesas</a></li>
-                <li><a href="#">Pedidos</a></li>
-                <li><a href="#">Cocina</a></li>
-                <li><a href="#">Caja</a></li>
-                <li><a href="#">Reportes</a></li>
-            </ul>
+    <li><a href="{{ route('inicio') }}">Inicio</a></li>
+    <li><a href="{{ route('categorias.index') }}">Categorías</a></li>
+    <li><a href="{{ route('productos.index') }}">Productos</a></li>
+    <li><a href="#">Mesas</a></li>
+    <li><a href="#">Pedidos</a></li>
+    <li><a href="#">Cocina</a></li>
+    <li><a href="#">Caja</a></li>
+    <li><a href="#">Reportes</a></li>
+</ul>
         </nav>
     </header>
     <main class="container">
