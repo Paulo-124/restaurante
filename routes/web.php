@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\CategoriaController;
 use App\Http\Controllers\ProductoController;
+use App\Http\Controllers\MesaController;
 
 // Rutas para usuarios que todavía no han iniciado sesión.
 Route::middleware('guest')->group(function () {
@@ -40,3 +41,11 @@ Route::patch(
     'productos/{producto}/estado',
     [ProductoController::class, 'cambiarEstado']
 )->name('productos.estado');
+
+// Rutas del módulo Mesas
+Route::resource('mesas', MesaController::class)
+    ->except(['destroy']);
+
+Route::patch('mesas/{mesa}/activa',
+    [MesaController::class, 'cambiarActiva'])
+    ->name('mesas.activa');

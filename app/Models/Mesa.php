@@ -18,6 +18,14 @@ class Mesa extends Model
         'en_espera_cuenta',
     ];
 
+    public const CAPACIDAD_MAXIMA = 20;
+
+    public const ETIQUETAS = [
+        'libre'            => 'Libre',
+        'ocupada'          => 'Ocupada',
+        'en_espera_cuenta' => 'En espera de cuenta',
+    ];
+
     protected $fillable = [
         'codigo',
         'capacidad',
