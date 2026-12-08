@@ -1,33 +1,69 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('titulo', 'Inicio') · {{ config('app.name') }}</title>
     <link rel="stylesheet"
- href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+        href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+    <style>
+        .alerta {
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-radius: 8px;
+        }
+
+        .alerta-exito {
+            background-color: #d1e7dd;
+            color: #0f5132;
+        }
+
+        .alerta-error {
+            background-color: #f8d7da;
+            color: #842029;
+        }
+    </style>
 </head>
+
 <body>
     <header class="container">
         <nav>
-            <ul><li><strong>{{ config('app.name') }}</strong></li></ul>
             <ul>
-    <li><a href="{{ route('inicio') }}">Inicio</a></li>
-    <li><a href="{{ route('categorias.index') }}">Categorías</a></li>
-    <li><a href="{{ route('productos.index') }}">Productos</a></li>
-    <li><a href="#">Mesas</a></li>
-    <li><a href="#">Pedidos</a></li>
-    <li><a href="#">Cocina</a></li>
-    <li><a href="#">Caja</a></li>
-    <li><a href="#">Reportes</a></li>
-</ul>
+                <li><strong>{{ config('app.name') }}</strong></li>
+            </ul>
+            <ul>
+                <li><a href="{{ route('inicio') }}">Inicio</a></li>
+                <li><a href="{{ route('categorias.index') }}">Categorías</a></li>
+                <li><a href="{{ route('productos.index') }}">Productos</a></li>
+                <li><a href="#">Mesas</a></li>
+                <li><a href="#">Pedidos</a></li>
+                <li><a href="#">Cocina</a></li>
+                <li><a href="#">Caja</a></li>
+                <li><a href="#">Reportes</a></li>
+            </ul>
         </nav>
     </header>
     <main class="container">
+
+        @if (session('ok'))
+        <div class="alerta alerta-exito" role="alert">
+            {{ session('ok') }}
+        </div>
+        @endif
+
+        @if (session('error'))
+        <div class="alerta alerta-error" role="alert">
+            {{ session('error') }}
+        </div>
+        @endif
+
         @yield('contenido')
+
     </main>
     <footer class="container">
         <small>DSI406 · Tecnología Backend · IES Túpac Amaru</small>
     </footer>
 </body>
+
 </html>
