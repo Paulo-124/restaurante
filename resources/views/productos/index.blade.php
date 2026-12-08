@@ -10,11 +10,13 @@
         <p>Consulta, busca y filtra los productos del restaurante.</p>
     </div>
 
+    @if (auth()->user()->tieneRol('administrador'))
     <div style="text-align: right;">
         <a href="{{ route('productos.create') }}" role="button">
             + Nuevo producto
         </a>
     </div>
+    @endif
 </div>
 
 <form action="{{ route('productos.index') }}" method="GET">
@@ -115,6 +117,8 @@
                         Ver detalle
                     </a>
 
+                    @if (auth()->user()->tieneRol('administrador'))
+
                     <form action="{{ route('productos.estado', $producto) }}" method="POST"
                         style="display: inline;">
                         @csrf
@@ -144,6 +148,7 @@
                         </button>
                     </form>
 
+                    @endif
                 </td>
 
             </tr>

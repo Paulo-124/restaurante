@@ -18,6 +18,23 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
+    public const ROLES = [
+        'administrador' => 'Administrador',
+        'mesero' => 'Mesero',
+        'cocinero' => 'Cocinero',
+        'cajero' => 'Cajero',
+    ];
+
+    public function tieneRol(string ...$roles): bool
+    {
+        return in_array($this->rol, $roles, true);
+    }
+
+    public function nombreRol(): string
+    {
+        return self::ROLES[$this->rol] ?? 'Sin rol';
+    }
+
     protected function casts(): array
     {
         return [

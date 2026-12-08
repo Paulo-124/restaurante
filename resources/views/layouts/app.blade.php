@@ -56,35 +56,63 @@
             <ul>
                 <li><strong>{{ config('app.name') }}</strong></li>
             </ul>
+
             <ul>
                 <li><a href="{{ route('inicio') }}">Inicio</a></li>
-                <li><a href="{{ route('categorias.index') }}">Categorías</a></li>
-                <li><a href="{{ route('productos.index') }}">Productos</a></li>
-                <li><a href="{{ route('mesas.index') }}">Mesas</a></li>
-                <li><a href="#">Pedidos</a></li>
-                <li><a href="#">Cocina</a></li>
-                <li><a href="#">Caja</a></li>
-                <li><a href="#">Reportes</a></li>
+
+                @auth
+                    @if (auth()->user()->tieneRol('administrador'))
+                        <li><a href="{{ route('categorias.index') }}">Categorías</a></li>
+                    @endif
+
+                    <li><a href="{{ route('productos.index') }}">Productos</a></li>
+
+                    @if (auth()->user()->tieneRol('administrador', 'mesero', 'cajero'))
+                        <li><a href="{{ route('mesas.index') }}">Mesas</a></li>
+                    @endif
+
+                    @if (auth()->user()->tieneRol('administrador'))
+                        <li><a href="{{ route('usuarios.index') }}">Usuarios</a></li>
+                    @endif
+
+                    <li><a href="#">Pedidos</a></li>
+                    <li><a href="#">Cocina</a></li>
+                    <li><a href="#">Caja</a></li>
+                    <li><a href="#">Reportes</a></li>
+
+                    <li>
+                        <strong>{{ auth()->user()->name }}</strong>
+                    </li>
+
+                    <li>
+                        <form action="{{ route('logout') }}" method="POST">
+                            @csrf
+                            <button type="submit">Cerrar sesión</button>
+                        </form>
+                    </li>
+                @endauth
             </ul>
         </nav>
     </header>
+
     <main class="container">
 
         @if (session('ok'))
-        <div class="alerta alerta-exito" role="alert">
-            {{ session('ok') }}
-        </div>
+            <div class="alerta alerta-exito" role="alert">
+                {{ session('ok') }}
+            </div>
         @endif
 
         @if (session('error'))
-        <div class="alerta alerta-error" role="alert">
-            {{ session('error') }}
-        </div>
+            <div class="alerta alerta-error" role="alert">
+                {{ session('error') }}
+            </div>
         @endif
 
         @yield('contenido')
 
     </main>
+
     <footer class="container">
         <small>DSI406 · Tecnología Backend · IES Túpac Amaru</small>
     </footer>

@@ -40,9 +40,11 @@
         </p>
 
         <footer>
-            <a href="{{ route('productos.edit', $producto) }}" role="button">
-                Editar producto
-            </a>
+            @if (auth()->user()->tieneRol('administrador'))
+                <a href="{{ route('productos.edit', $producto) }}" role="button">
+                    Editar producto
+                </a>
+            @endif
 
             <a href="{{ route('productos.index') }}" role="button" class="secondary">
                 Volver al listado

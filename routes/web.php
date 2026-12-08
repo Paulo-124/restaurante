@@ -1,51 +1,89 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\SesionController;
 use App\Http\Controllers\CategoriaController;
 use App\Http\Controllers\ProductoController;
 use App\Http\Controllers\MesaController;
+use App\Http\Controllers\UsuarioController;
 
-// Rutas para usuarios que todavía no han iniciado sesión.
+// Usuarios que no han iniciado sesión.
 Route::middleware('guest')->group(function () {
 
-    Route::get('/login', [LoginController::class, 'show'])
+    Route::get('/login', [SesionController::class, 'create'])
         ->name('login');
 
-    Route::post('/login', [LoginController::class, 'authenticate'])
+    Route::post('/login', [SesionController::class, 'store'])
+        ->middleware('throttle:5,1')
         ->name('login.authenticate');
-
 });
 
-// Inicio y cierre de sesión.
+// Todos los usuarios autenticados.
 Route::middleware('auth')->group(function () {
 
+    // Inicio.
     Route::get('/', function () {
         return view('inicio');
     })->name('inicio');
 
-    Route::post('/logout', [LoginController::class, 'logout'])
+    // Cerrar sesión.
+    Route::post('/logout', [SesionController::class, 'destroy'])
         ->name('logout');
 
+    // Categorías: solamente administrador.
+    Route::middleware('rol:administrador')->group(function () {
+
+        Route::resource('categorias', CategoriaController::class)
+            ->except(['show']);
+    });
+
+    // Productos: consulta para todos los roles.
+    Route::middleware('rol:administrador,mesero,cocinero,cajero')->group(function () {
+
+        Route::resource('productos', ProductoController::class)
+            ->only(['index', 'show']);
+    });
+
+    // Productos: gestión solamente para administrador.
+    Route::middleware('rol:administrador')->group(function () {
+
+        Route::resource('productos', ProductoController::class)
+            ->except(['index', 'show']);
+
+        Route::patch(
+            'productos/{producto}/estado',
+            [ProductoController::class, 'cambiarEstado']
+        )->name('productos.estado');
+    });
+
+    // Usuarios: gestión solamente para administrador.
+    Route::middleware('rol:administrador')->group(function () {
+
+        Route::resource('usuarios', UsuarioController::class)
+            ->except(['show', 'destroy']);
+
+        Route::patch(
+            'usuarios/{usuario}/estado',
+            [UsuarioController::class, 'cambiarEstado']
+        )->name('usuarios.estado');
+    });
+
+    // Mesas: consulta para administrador, mesero y cajero.
+    Route::middleware('rol:administrador,mesero,cajero')->group(function () {
+
+        Route::resource('mesas', MesaController::class)
+            ->only(['index', 'show']);
+    });
+
+    // Mesas: gestión solamente para administrador.
+    Route::middleware('rol:administrador')->group(function () {
+
+        Route::resource('mesas', MesaController::class)
+            ->except(['index', 'show', 'destroy']);
+
+        Route::patch(
+            'mesas/{mesa}/activa',
+            [MesaController::class, 'cambiarActiva']
+        )->name('mesas.activa');
+    });
 });
-
-// Rutas del módulo de categorías.
-Route::resource('categorias', CategoriaController::class)
-    ->except(['show']);
-
-// Rutas del módulo de productos.
-Route::resource('productos', ProductoController::class);
-
-// Ruta para activar o desactivar productos.
-Route::patch(
-    'productos/{producto}/estado',
-    [ProductoController::class, 'cambiarEstado']
-)->name('productos.estado');
-
-// Rutas del módulo Mesas
-Route::resource('mesas', MesaController::class)
-    ->except(['destroy']);
-
-Route::patch('mesas/{mesa}/activa',
-    [MesaController::class, 'cambiarActiva'])
-    ->name('mesas.activa');

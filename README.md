@@ -2,13 +2,22 @@
 
 Proyecto integrador de DSI406 Tecnología Backend (Laravel + PostgreSQL).
 
-Sistema para la gestión de pedidos, cocina, mesas, caja y reportes de ventas.
+Sistema web para la gestión de pedidos, cocina, mesas, productos, usuarios, caja y reportes de ventas.
+
+## Tecnologías utilizadas
+
+- Laravel 13.
+- PHP 8.3.
+- PostgreSQL 17 o superior.
+- Eloquent ORM.
+- PicoCSS.
 
 ## Requisitos
 
-- PHP 8.3 o superior con extensión `pdo_pgsql`.
+- PHP 8.3 o superior con la extensión `pdo_pgsql`.
 - Composer 2.
-- PostgreSQL 18 o superior.
+- PostgreSQL 17 o superior.
+- Node.js y npm (si se necesitan compilar los recursos del frontend).
 
 ## Instalación
 
@@ -24,7 +33,7 @@ Sistema para la gestión de pedidos, cocina, mesas, caja y reportes de ventas.
    cd restaurante
    ```
 
-3. Instalar dependencias:
+3. Instalar dependencias de PHP:
 
    ```bash
    composer install
@@ -42,13 +51,15 @@ Sistema para la gestión de pedidos, cocina, mesas, caja y reportes de ventas.
    php artisan key:generate
    ```
 
-6. Crear la base de datos `restaurante` en PostgreSQL y configurar las credenciales en `.env`.
+6. Crear una base de datos llamada `restaurante` en PostgreSQL y configurar las credenciales en `.env`.
 
-7. Ejecutar las migraciones y los seeders:
+7. Ejecutar las migraciones y cargar los datos iniciales:
 
    ```bash
    php artisan migrate --seed
    ```
+
+   Este procedimiento está destinado a una base de datos nueva. Antes de ejecutarlo en una base de datos existente, se deben revisar las migraciones y los seeders para evitar alterar o duplicar información.
 
 8. Iniciar el servidor:
 
@@ -56,34 +67,53 @@ Sistema para la gestión de pedidos, cocina, mesas, caja y reportes de ventas.
    php artisan serve
    ```
 
-## Datos de prueba
+## Funcionalidades implementadas
 
-Para cargar los datos iniciales se utiliza:
+### Catálogo de productos
 
-```bash
-php artisan migrate:fresh --seed
-```
+- Consulta de productos.
+- Registro y edición de productos.
+- Activación y desactivación de productos.
+- Gestión de categorías.
 
-**Nota:** `migrate:fresh` elimina todas las tablas existentes antes de volver a crearlas. Utilizar únicamente en entornos de desarrollo.
+### Gestión de mesas
 
-### Usuarios de prueba
+- Consulta de mesas.
+- Registro y edición de mesas.
+- Control del estado de las mesas.
+- Activación y desactivación de mesas.
+
+### Autenticación y control de acceso
+
+- Inicio y cierre de sesión.
+- Validación de credenciales.
+- Limitación de intentos de inicio de sesión.
+- Protección de rutas mediante middleware.
+- Control de acceso según el rol del usuario.
+- Gestión de usuarios.
+- Activación y desactivación de cuentas.
+
+## Roles del sistema
+
+| Rol | Permisos principales |
+|---|---|
+| Administrador | Gestión de las funcionalidades implementadas |
+| Mesero | Consulta de productos y mesas |
+| Cocinero | Consulta de productos |
+| Cajero | Consulta de productos y mesas |
+
+## Usuarios de prueba
+
+Las siguientes cuentas iniciales están configuradas para las pruebas:
 
 | Correo electrónico | Rol | Contraseña |
 |---|---|---|
-| admin@restaurante.test | administrador | password |
-| mesero@restaurante.test | mesero | password |
-| cocinero@restaurante.test | cocinero | password |
-| cajero@restaurante.test | cajero | password |
+| admin@restaurante.test | Administrador | password |
+| mesero@restaurante.test | Mesero | password |
+| cocinero@restaurante.test | Cocinero | password |
+| cajero@restaurante.test | Cajero | password |
 
-### Datos registrados
-
-- 4 usuarios.
-- 4 categorías.
-- 14 productos (13 activos).
-- 9 mesas (8 activas).
-- 9 pedidos (6 pagados y 3 abiertos).
-- 6 comprobantes.
-- 2 cajas (1 cerrada y 1 abierta).
+Estas credenciales son únicamente para desarrollo y pruebas. No deben utilizarse en producción.
 
 ## Reglas de integridad verificadas
 
@@ -94,13 +124,20 @@ Se realizaron pruebas en PostgreSQL para comprobar las siguientes restricciones:
 3. **Comprobantes únicos:** no se permite repetir la combinación de serie y correlativo.
 4. **Protección de productos:** no se permite eliminar un producto que esté asociado a un detalle de pedido.
 5. **Estados válidos de las mesas:** PostgreSQL rechaza estados no permitidos, como `reservada`.
-6. **Integridad de los datos:** después de las pruebas se verificaron los conteos de pedidos, productos y comprobantes, manteniéndose en 9, 14 y 6 respectivamente.
+6. **Integridad de los datos:** se realizaron verificaciones de los registros de pedidos, productos y comprobantes después de las pruebas.
 
-## Tecnologías utilizadas
+## Documentación de pruebas
 
-- Laravel 13.
-- PHP 8.3.
-- PostgreSQL 18.
-- Eloquent ORM.
+Las pruebas funcionales de autenticación, autorización por roles y gestión de usuarios se encuentran en:
+
+`docs/pruebas/guia05-autenticacion-roles.md`
+
+## Consideraciones sobre la base de datos
+
+**Importante:** el comando `php artisan migrate:fresh --seed` elimina todas las tablas y vuelve a crearlas. No debe ejecutarse sobre una base de datos que contenga información que se desea conservar.
+
+Para trabajar con una base de datos existente, revisar primero el estado de las migraciones y utilizar los comandos correspondientes sin reiniciar ni eliminar los datos.
+
+---
 
 Autor: Paulo César Huallpa Romero.
