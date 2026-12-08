@@ -121,4 +121,34 @@ class MesaController extends Controller
             ->route('mesas.show', $mesa)
             ->with('ok', 'Mesa actualizada correctamente.');
     }
+
+
+    public function cambiarActiva(Mesa $mesa)
+    {
+        // Verificar que la mesa pueda darse de baja.
+        if (
+            $mesa->activa &&
+            (
+                $mesa->estado !== 'libre' ||
+                $mesa->pedidoActual()->exists()
+            )
+        ) {
+            return back()->with(
+                'error',
+                'No se puede dar de baja: la mesa tiene un pedido sin cobrar (RN-04).'
+            );
+        }
+
+        // Cambiar la situación de la mesa.
+        $mesa->update([
+            'activa' => ! $mesa->activa,
+        ]);
+
+        return back()->with(
+            'ok',
+            $mesa->activa
+                ? 'Mesa reactivada: ya puede recibir pedidos.'
+                : 'Mesa dada de baja: ya no aparecerá en el salón.'
+        );
+    }
 }
