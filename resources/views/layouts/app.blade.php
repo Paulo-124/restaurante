@@ -47,7 +47,90 @@
             background-color: #fef3c7;
             color: #92400e;
         }
+
+        /* Estados de los artículos del pedido */
+        .it-pendiente {
+            background: #fbf4e6;
+            color: #8a5a00;
+        }
+
+        .it-en_preparacion {
+            background: #e8f0f8;
+            color: #2d5b8a;
+        }
+
+        .it-listo {
+            background: #e6f2ea;
+            color: #1f6b45;
+        }
+
+        .it-entregado {
+            background: #ececec;
+            color: #444;
+        }
+
+        .it-cancelado {
+            background: #f6e3e3;
+            color: #b3261e;
+        }
+
+        /* Estados generales de los pedidos */
+        .ped-abierto {
+            background: #e6f2ea;
+            color: #1f6b45;
+        }
+
+        .ped-pagado {
+            background: #e8f0f8;
+            color: #2d5b8a;
+        }
+
+        .ped-anulado {
+            background: #f6e3e3;
+            color: #b3261e;
+        }
+
+                /* Tablero del salón */
+        .salon {
+            display: grid;
+            grid-template-columns: repeat(
+                auto-fit,
+                minmax(min(100%, 230px), 1fr)
+            );
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .salon-mesa {
+            border: 1px solid var(--pico-muted-border-color);
+            border-radius: 12px;
+            padding: 1rem;
+            margin: 0;
+            background: var(--pico-card-background-color);
+        }
+
+        .salon-mesa header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .salon-mesa h2 {
+            margin: 0;
+        }
+
+        .salon-mesa p {
+            margin-bottom: 0.7rem;
+        }
+
+        .salon-mesa a[role="button"] {
+            width: 100%;
+            margin-top: 0.5rem;
+        }
     </style>
+    @yield('cabecera')
 </head>
 
 <body>
@@ -61,35 +144,39 @@
                 <li><a href="{{ route('inicio') }}">Inicio</a></li>
 
                 @auth
-                    @if (auth()->user()->tieneRol('administrador'))
-                        <li><a href="{{ route('categorias.index') }}">Categorías</a></li>
-                    @endif
+                @if (auth()->user()->tieneRol('administrador'))
+                <li><a href="{{ route('categorias.index') }}">Categorías</a></li>
+                @endif
 
-                    <li><a href="{{ route('productos.index') }}">Productos</a></li>
+                <li><a href="{{ route('productos.index') }}">Productos</a></li>
 
-                    @if (auth()->user()->tieneRol('administrador', 'mesero', 'cajero'))
-                        <li><a href="{{ route('mesas.index') }}">Mesas</a></li>
-                    @endif
+                @if (auth()->user()->tieneRol('administrador', 'mesero', 'cajero'))
+                <li><a href="{{ route('mesas.index') }}">Mesas</a></li>
+                @endif
 
-                    @if (auth()->user()->tieneRol('administrador'))
-                        <li><a href="{{ route('usuarios.index') }}">Usuarios</a></li>
-                    @endif
+                @if (auth()->user()->tieneRol('administrador'))
+                <li><a href="{{ route('usuarios.index') }}">Usuarios</a></li>
+                @endif
+                @if (auth()->user()->tieneRol('administrador', 'mesero', 'cajero'))
+                <li><a href="{{ route('pedidos.index') }}">Pedidos</a></li>
+                @endif
+                @if (auth()->user()->tieneRol('administrador', 'mesero', 'cajero'))
+                <li><a href="{{ route('salon.index') }}">Salón</a></li>
+                @endif
+                <li><a href="#">Cocina</a></li>
+                <li><a href="#">Caja</a></li>
+                <li><a href="#">Reportes</a></li>
 
-                    <li><a href="#">Pedidos</a></li>
-                    <li><a href="#">Cocina</a></li>
-                    <li><a href="#">Caja</a></li>
-                    <li><a href="#">Reportes</a></li>
+                <li>
+                    <strong>{{ auth()->user()->name }}</strong>
+                </li>
 
-                    <li>
-                        <strong>{{ auth()->user()->name }}</strong>
-                    </li>
-
-                    <li>
-                        <form action="{{ route('logout') }}" method="POST">
-                            @csrf
-                            <button type="submit">Cerrar sesión</button>
-                        </form>
-                    </li>
+                <li>
+                    <form action="{{ route('logout') }}" method="POST">
+                        @csrf
+                        <button type="submit">Cerrar sesión</button>
+                    </form>
+                </li>
                 @endauth
             </ul>
         </nav>
@@ -98,15 +185,15 @@
     <main class="container">
 
         @if (session('ok'))
-            <div class="alerta alerta-exito" role="alert">
-                {{ session('ok') }}
-            </div>
+        <div class="alerta alerta-exito" role="alert">
+            {{ session('ok') }}
+        </div>
         @endif
 
         @if (session('error'))
-            <div class="alerta alerta-error" role="alert">
-                {{ session('error') }}
-            </div>
+        <div class="alerta alerta-error" role="alert">
+            {{ session('error') }}
+        </div>
         @endif
 
         @yield('contenido')

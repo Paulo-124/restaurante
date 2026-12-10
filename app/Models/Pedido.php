@@ -7,11 +7,18 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Builder;
 
 class Pedido extends Model
 {
     /** @use HasFactory<\Database\Factories\PedidoFactory> */
     use HasFactory;
+
+    public const ESTADOS = [
+        'abierto',
+        'pagado',
+        'anulado',
+    ];
 
     protected $fillable = [
         'mesa_id',
@@ -52,6 +59,35 @@ class Pedido extends Model
         return (float) $this->items()
             ->where('estado', '!=', 'cancelado')
             ->get()
-            ->sum(fn ($item) => $item->cantidad * (float) $item->precio_unitario);
+            ->sum(fn($item) => $item->cantidad * (float) $item->precio_unitario);
+    }
+
+    public function esEditable(): bool
+    {
+        return $this->estado === 'abierto';
+    }
+
+    public function estaEnCocina(): bool
+    {
+        return $this->confirmado_en !== null;
+    }
+
+    public function puedeEnviarseACocina(): bool
+    {
+        return $this->esEditable()
+            && ! $this->estaEnCocina()
+            && $this->items()->where('estado', 'pendiente')->exists();
+    }
+
+    public function scopeAbiertos(Builder $consulta): void
+    {
+        $consulta->where('estado', 'abierto');
+    }
+
+    public function scopeVisiblesPara(Builder $consulta, User $usuario): void
+    {
+        if ($usuario->tieneRol('mesero')) {
+            $consulta->where('user_id', $usuario->id);
+        }
     }
 }

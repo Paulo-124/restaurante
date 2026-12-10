@@ -61,7 +61,19 @@ Sistema web para la gestión de pedidos, cocina, mesas, productos, usuarios, caj
 
    Este procedimiento está destinado a una base de datos nueva. Antes de ejecutarlo en una base de datos existente, se deben revisar las migraciones y los seeders para evitar alterar o duplicar información.
 
-8. Iniciar el servidor:
+8. Instalar las dependencias de frontend, si corresponde:
+
+   ```bash
+   npm install
+   ```
+
+9. Compilar los recursos del frontend:
+
+   ```bash
+   npm run build
+   ```
+
+10. Iniciar el servidor:
 
    ```bash
    php artisan serve
@@ -93,14 +105,38 @@ Sistema web para la gestión de pedidos, cocina, mesas, productos, usuarios, caj
 - Gestión de usuarios.
 - Activación y desactivación de cuentas.
 
+### Gestión de pedidos
+
+- Creación de pedidos asociados a mesas activas y libres.
+- Asociación del pedido con el mesero responsable.
+- Consulta del detalle de los pedidos.
+- Registro de productos y cantidades.
+- Conservación del precio del producto al momento de agregarlo al pedido.
+- Cálculo del subtotal excluyendo los productos cancelados.
+- Envío de pedidos a cocina.
+- Control de estados de los ítems.
+- Solicitud de cuenta.
+- Anulación de pedidos vacíos.
+- Control de permisos mediante políticas de autorización.
+
+### Tablero del salón
+
+- Visualización de las mesas activas.
+- Consulta del estado de cada mesa.
+- Identificación del mesero responsable del pedido.
+- Visualización de productos listos.
+- Acceso al detalle de los pedidos según los permisos del usuario.
+- Apertura de pedidos desde las mesas libres para los roles autorizados.
+- Actualización automática del tablero cada 15 segundos.
+
 ## Roles del sistema
 
 | Rol | Permisos principales |
 |---|---|
-| Administrador | Gestión de las funcionalidades implementadas |
-| Mesero | Consulta de productos y mesas |
-| Cocinero | Consulta de productos |
-| Cajero | Consulta de productos y mesas |
+| Administrador | Gestión de las funcionalidades implementadas y acceso a todos los pedidos. |
+| Mesero | Consulta de productos y mesas, acceso al salón y gestión de sus propios pedidos. |
+| Cocinero | Consulta de productos y acceso a las funciones de cocina autorizadas. |
+| Cajero | Consulta de productos, mesas, salón y pedidos de otros usuarios; no puede crear pedidos. |
 
 ## Usuarios de prueba
 
@@ -114,6 +150,16 @@ Las siguientes cuentas iniciales están configuradas para las pruebas:
 | cajero@restaurante.test | Cajero | password |
 
 Estas credenciales son únicamente para desarrollo y pruebas. No deben utilizarse en producción.
+
+## Reglas de negocio de pedidos
+
+1. **RN-01 – Un pedido abierto por mesa:** no se permite registrar dos pedidos abiertos para una misma mesa. La validación se realiza dentro de una transacción y se complementa con un índice único parcial en PostgreSQL.
+
+2. **RN-02 – Cancelación autorizada de ítems:** el mesero solo puede cancelar ítems pendientes. La cancelación de un ítem en preparación requiere autorización del administrador, un motivo obligatorio y el registro correspondiente en la tabla `autorizaciones`.
+
+3. **RN-03 – Productos activos y disponibles:** no se permite agregar productos inactivos o agotados a un pedido. La validación se realiza también en el servidor.
+
+4. **RN-05 – Conservación del precio histórico:** al agregar un producto, se copia su precio vigente al campo `precio_unitario` del ítem. Los cambios posteriores en el precio del producto no modifican los pedidos anteriores.
 
 ## Reglas de integridad verificadas
 
@@ -131,6 +177,10 @@ Se realizaron pruebas en PostgreSQL para comprobar las siguientes restricciones:
 Las pruebas funcionales de autenticación, autorización por roles y gestión de usuarios se encuentran en:
 
 `docs/pruebas/guia05-autenticacion-roles.md`
+
+Las pruebas funcionales del módulo de pedidos y tablero del salón se encuentran en:
+
+`docs/pruebas/guia06-pedidos.md`
 
 ## Consideraciones sobre la base de datos
 
