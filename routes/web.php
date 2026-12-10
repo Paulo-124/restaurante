@@ -9,6 +9,8 @@ use App\Http\Controllers\UsuarioController;
 use App\Http\Controllers\PedidoController;
 use App\Http\Controllers\PedidoItemController;
 use App\Http\Controllers\SalonController;
+use App\Http\Controllers\CocinaController;
+use App\Http\Controllers\CajaController;
 
 // Usuarios que no han iniciado sesión.
 Route::middleware('guest')->group(function () {
@@ -39,6 +41,24 @@ Route::middleware('auth')->group(function () {
         Route::resource('categorias', CategoriaController::class)
             ->except(['show']);
     });
+
+// Caja: consulta para administrador y cajero.
+Route::middleware('rol:administrador,cajero')->group(function () {
+
+    Route::get('/caja', [CajaController::class, 'index'])
+        ->name('caja.index');
+});
+
+// Caja: apertura exclusiva para cajero.
+Route::middleware('rol:cajero')->group(function () {
+
+    Route::post('/caja/abrir', [CajaController::class, 'abrir'])
+        ->name('caja.abrir');
+
+    Route::post('/caja/cerrar', [CajaController::class, 'cerrar'])
+        ->name('caja.cerrar');
+
+});
 
     // Productos: consulta para todos los roles.
     Route::middleware('rol:administrador,mesero,cocinero,cajero')->group(function () {
@@ -135,4 +155,13 @@ Route::middleware('auth')->group(function () {
         Route::get('/salon', [SalonController::class, 'index'])
             ->name('salon.index');
     });
+
+    // Cocina: consulta exclusiva para administrador y cocinero.
+Route::middleware('rol:administrador,cocinero')->group(function () {
+    Route::get('/cocina', [CocinaController::class, 'index'])
+        ->name('cocina.index');
+
+    Route::patch('/cocina/items/{item}/estado', [CocinaController::class, 'cambiarEstado'])
+        ->name('cocina.items.estado');
+});
 });

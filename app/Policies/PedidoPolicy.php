@@ -28,6 +28,16 @@ class PedidoPolicy
         return $this->permitirSiEsSuyo($user, $pedido);
     }
 
+    // Preparar: administrador y cocinero pueden gestionar la preparación.
+public function preparar(User $user, Pedido $pedido): Response
+{
+    if ($user->tieneRol('administrador', 'cocinero')) {
+        return Response::allow();
+    }
+
+    return Response::deny('No tienes permiso para modificar la preparación.');
+}
+
     private function permitirSiEsSuyo(User $user, Pedido $pedido): Response
     {
         $esSuyo = $user->tieneRol('mesero')

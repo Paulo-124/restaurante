@@ -163,8 +163,12 @@
                 @if (auth()->user()->tieneRol('administrador', 'mesero', 'cajero'))
                 <li><a href="{{ route('salon.index') }}">Salón</a></li>
                 @endif
-                <li><a href="#">Cocina</a></li>
-                <li><a href="#">Caja</a></li>
+                @if (auth()->user()->tieneRol('administrador', 'cocinero'))
+                <li><a href="{{ route('cocina.index') }}">Cocina</a></li>
+                @endif
+                @if (auth()->user()->tieneRol('administrador', 'cajero'))
+                <li><a href="{{ route('caja.index') }}">Caja</a></li>
+                @endif
                 <li><a href="#">Reportes</a></li>
 
                 <li>
