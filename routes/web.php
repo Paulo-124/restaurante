@@ -11,6 +11,7 @@ use App\Http\Controllers\PedidoItemController;
 use App\Http\Controllers\SalonController;
 use App\Http\Controllers\CocinaController;
 use App\Http\Controllers\CajaController;
+use App\Http\Controllers\ReporteController;
 
 // Usuarios que no han iniciado sesión.
 Route::middleware('guest')->group(function () {
@@ -164,4 +165,11 @@ Route::middleware('rol:administrador,cocinero')->group(function () {
     Route::patch('/cocina/items/{item}/estado', [CocinaController::class, 'cambiarEstado'])
         ->name('cocina.items.estado');
 });
+
+    // Reportes: consulta exclusiva para administrador.
+    Route::middleware('rol:administrador')->group(function () {
+
+        Route::get('/reportes', [ReporteController::class, 'index'])
+            ->name('reportes.index');
+    });
 });

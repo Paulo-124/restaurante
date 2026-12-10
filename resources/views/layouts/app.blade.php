@@ -169,8 +169,9 @@
                 @if (auth()->user()->tieneRol('administrador', 'cajero'))
                 <li><a href="{{ route('caja.index') }}">Caja</a></li>
                 @endif
-                <li><a href="#">Reportes</a></li>
-
+                @if (auth()->user()->tieneRol('administrador'))
+                <li><a href="{{ route('reportes.index') }}">Reportes</a></li>
+                @endif
                 <li>
                     <strong>{{ auth()->user()->name }}</strong>
                 </li>
